@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>正在写：地铁末班车</title>
+<link rel="stylesheet" href="assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="assets/proto.css">
+</head>
+<body>
+
+<div class="app">
+
+  <header class="topbar">
+    <div class="bar">
+      <a class="brand" href="index.html">接力写<span class="seal"><span>接</span><span>力</span></span></a>
+      <div class="nav">
+        <span class="label only-d" id="roomNo">第 004 号房 · 公开</span>
+        <a class="only-d" href="#">复制邀请链接</a>
+        <a class="btn btn-ghost" href="#">林七</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="room">
+
+    <aside class="rail-l">
+      <div class="rail-h">
+        <span class="label">房间</span>
+        <span class="label num">5</span>
+      </div>
+      <div class="list">
+        <a class="rl on" href="#">地铁末班车<span class="sub">241 字 · 5 人</span></a>
+        <a class="rl" href="#">雨夜便利店<span class="sub">42 字 · 3 人</span></a>
+        <a class="rl" href="#">外婆的抽屉<span class="sub">186 字 · 7 人</span></a>
+        <a class="rl" href="#">一场没人赢的辩论<span class="sub">8 字 · 2 人</span></a>
+        <a class="rl" href="#">公司楼下的猫<span class="sub">300 字 · 已封笔</span></a>
+      </div>
+      <div class="rail-new">+ 开一间房</div>
+    </aside>
+
+    <section class="story">
+      <div class="story-h">
+        <div class="only-m" style="margin-bottom:10px">
+          <a class="back" href="index.html">← 全部房间</a>
+        </div>
+        <div class="room-meta only-d">
+          <span class="label" id="houseNo">第 004 号房 · 公开</span>
+          <span class="label num" id="metaWords">241 / 300 字</span>
+        </div>
+        <h2 id="roomTitle">正在写：地铁末班车</h2>
+        <div class="only-m" style="margin-bottom:10px">
+          <span class="label num" id="metaWordsM">241 / 300 字 · 5 人在场</span>
+        </div>
+        <div class="prog-track"><i id="progFill" style="width:80.3%"></i></div>
+      </div>
+
+      <div class="story-scroll">
+        <div class="m-members" id="mMembers"></div>
+        <p class="prose" id="prose"></p>
+        <p class="slot-note" id="slotNote"></p>
+        <div id="endWrap"></div>
+        <p class="colophon" id="colophon">· 241 字 ·</p>
+      </div>
+
+      <div class="composer"><div class="composer-in" id="composer"></div></div>
+    </section>
+
+    <aside class="rail-r">
+      <div class="block">
+        <p class="label" style="margin-bottom:8px">在场 5 人</p>
+        <div id="members"></div>
+      </div>
+      <div class="block">
+        <p class="label" style="margin-bottom:9px">进度</p>
+        <div class="room-prog">
+          <span class="wn num" id="railWords">241 / 300 字</span>
+        </div>
+        <div class="mini-track"><i id="miniFill" style="width:80.3%"></i></div>
+        <p class="owner">房主 陈默</p>
+      </div>
+    </aside>
+
+  </div>
+</div>
+
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var STATE = q.get('state') || 'writing';
+  var TARGET = 300;
+  var LIMIT = 10;
+
+  var BASE = [
+    '末班车进站时，广播说本次列车临时停运。',
+    '她还是上了车。',
+    '第七节车厢里只有一个人，正在吃一颗很大的白菜。',
+    '那人抬头看她，说你迟到了三年。',
+    '她低头看手机，日期是二〇三一年四月一日。',
+    '白菜突然开口，纠正了那个日期。',
+    '她决定先不问，坐下再说。',
+    '座椅下面传来有人在数数的声音。',
+    '数到七的时候，整节车厢熄了灯。',
+    '一个小女孩坐在最后一排，正在认真地给白菜梳头。',
+    '她问这是哪一站，女孩说没有这一站了。',
+    '车厢的广告牌上全是寻人启事，每张照片都是她。',
+    '她数了数，一共七张，每张的日期都不一样。',
+    '广播又说了一遍：本次列车临时停运。'
+  ];
+  var END = [
+    '黑暗里有人把一颗冰凉的白菜塞进她手里。',
+    '她数到八，灯又亮了，车厢是空的。',
+    '那颗白菜还在她手里，露水一滴都没干。',
+    '广播没再响。'
+  ];
+
+  var PEOPLE = [
+    { n: '林七', r: '林' },
+    { n: '陈默', r: '陈' },
+    { n: '阿丘', r: '丘' },
+    { n: '小满', r: '满' },
+    { n: '你', r: '你', me: true }
+  ];
+
+  function el(tag, cls, text) {
+    var d = document.createElement(tag);
+    if (cls) d.className = cls;
+    if (text != null) d.textContent = text;
+    return d;
+  }
+
+  function render(state) {
+    STATE = state;
+    var finished = state === 'finished';
+    var body = finished ? BASE.concat(END) : BASE;
+    var words = body.join('').length;
+    var pct = Math.min(100, (words / TARGET * 100)).toFixed(1) + '%';
+
+    // 正文
+    var prose = document.getElementById('prose');
+    prose.innerHTML = '';
+    body.forEach(function (s, i) {
+      var sp = el('span', 's' + (i === body.length - 1 ? ' new' : ''), s);
+      prose.appendChild(sp);
+    });
+
+    if (!finished) {
+      prose.appendChild(el('i', 'caret'));
+      if (state === 'writing' || state === 'other') {
+        prose.appendChild(el('span', 'slot-sec', '18s'));
+      }
+    }
+
+    // 句位说明
+    var note = document.getElementById('slotNote');
+    note.style.display = finished ? 'none' : 'flex';
+    note.innerHTML = '';
+    if (state === 'writing') {
+      note.appendChild(el('i', 'dot'));
+      note.appendChild(document.createTextNode('你抢到了这一句 · 18 秒后释放'));
+    } else if (state === 'other') {
+      note.appendChild(el('i', 'dot'));
+      note.appendChild(document.createTextNode('林七 在写 · 18 秒后释放'));
+    } else if (state === 'guest') {
+      note.appendChild(el('i', 'dot'));
+      note.appendChild(document.createTextNode('林七 在写 · 18 秒后释放'));
+    } else if (state === 'free') {
+      note.appendChild(document.createTextNode('这一句空着，谁先抢到谁写'));
+    }
+
+    // 封笔印章
+    var endWrap = document.getElementById('endWrap');
+    endWrap.innerHTML = '';
+    if (finished) {
+      var seal = el('div', 'end-seal', '完');
+      endWrap.appendChild(seal);
+    }
+
+    // 页脚与进度
+    document.getElementById('colophon').textContent = '· ' + words + ' 字 ·';
+    document.getElementById('metaWords').textContent = finished ? '已封笔 · ' + words + ' 字' : words + ' / ' + TARGET + ' 字';
+    document.getElementById('metaWordsM').textContent = finished ? '已封笔 · ' + words + ' 字 · 5 人在场' : words + ' / ' + TARGET + ' 字 · 5 人在场';
+    document.getElementById('railWords').textContent = words + ' / ' + TARGET + ' 字';
+    document.getElementById('roomTitle').textContent = (finished ? '已封笔：' : '正在写：') + '地铁末班车';
+
+    ['progFill', 'miniFill'].forEach(function (id) {
+      var f = document.getElementById(id);
+      f.style.width = finished ? '100%' : pct;
+      f.className = finished ? 'fin' : '';
+    });
+
+    // 参与者
+    var writing = (state === 'other' || state === 'guest') ? '林七' : (state === 'writing' ? '你' : '');
+    var box = document.getElementById('members');
+    box.innerHTML = '';
+    document.getElementById('mMembers').innerHTML = '';
+    PEOPLE.forEach(function (p) {
+      var row = el('div', 'member' + (p.me ? ' me' : ''));
+      row.appendChild(el('span', 'av', p.r));
+      var nm = el('span', 'nm', p.n);
+      if (writing === p.n) nm.appendChild(el('i', 'dot'));
+      row.appendChild(nm);
+      box.appendChild(row);
+    });
+    PEOPLE.slice(0, 4).forEach(function (p) {
+      var av = el('span', 'av', p.r);
+      document.getElementById('mMembers').appendChild(av);
+    });
+    var mn = el('span', 'nm');
+    if (writing) mn.appendChild(el('i', 'dot'));
+    mn.appendChild(document.createTextNode(writing ? writing + ' 在写' : '5 人在场'));
+    document.getElementById('mMembers').appendChild(mn);
+
+    var activeSub = document.querySelector('.rl.on .sub');
+    if (activeSub) activeSub.textContent = finished ? words + ' 字 · 已封笔' : words + ' 字 · 5 人';
+
+    renderComposer(state, words);
+  }
+
+  function renderComposer(state, words) {
+    var c = document.getElementById('composer');
+    c.innerHTML = '';
+
+    if (state === 'writing') {
+      var input = document.createElement('input');
+      input.className = 'c-input';
+      input.type = 'text';
+      input.placeholder = '写下这一句';
+      input.value = '她把白菜';
+      input.autocomplete = 'off';
+      var count = el('span', 'c-count', '还可写 6 字');
+      var send = el('button', 'btn btn-text', '交出去');
+      send.type = 'button';
+
+      var setCount = function () {
+        var left = LIMIT - input.value.length;
+        count.textContent = '还可写 ' + left + ' 字';
+        count.className = 'c-count' + (left <= 3 ? ' low' : '');
+      };
+
+      input.addEventListener('input', function () {
+        if (input.value.length > LIMIT) input.value = input.value.slice(0, LIMIT);
+        setCount();
+      });
+      input.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        var v = input.value.slice(0, LIMIT).trim();
+        if (!v) return;
+        var prose = document.getElementById('prose');
+        var caret = prose.querySelector('.caret');
+        var sec = prose.querySelector('.slot-sec');
+        prose.insertBefore(el('span', 's new', v), caret);
+        input.value = '';
+        setCount();
+        if (sec) sec.textContent = '18s';
+      });
+
+      c.appendChild(input);
+      c.appendChild(count);
+      c.appendChild(send);
+      input.focus();
+      input.setSelectionRange(input.value.length, input.value.length);
+      return;
+    }
+
+    if (state === 'free') {
+      var claim = el('button', 'btn btn-red', '抢一句');
+      claim.type = 'button';
+      claim.addEventListener('click', function () { render('writing'); });
+      var hint = el('span', 'c-hint', '三十秒内写下 1 到 10 个字');
+      hint.style.marginLeft = 'auto';
+      c.appendChild(claim);
+      c.appendChild(hint);
+      return;
+    }
+
+    if (state === 'guest') {
+      var gh = el('button', 'btn btn-ghost', 'GitHub 登录');
+      gh.type = 'button';
+      gh.style.marginLeft = 'auto';
+      var g1 = el('span', 'c-hint', '登录后可以接这一句');
+      c.appendChild(g1);
+      c.appendChild(gh);
+      return;
+    }
+
+    if (state === 'finished') {
+      var f1 = el('span', 'c-finish', '这个故事写完了，' + words + ' 字');
+      var exp = el('button', 'btn btn-red', '导出这张长图');
+      exp.type = 'button';
+      exp.style.marginLeft = 'auto';
+      c.appendChild(f1);
+      c.appendChild(exp);
+      return;
+    }
+
+    var o1 = el('span', 'c-hint');
+    o1.appendChild(el('i', 'dot'));
+    o1.appendChild(document.createTextNode('林七 手里有这一句，18 秒后轮空'));
+    c.appendChild(o1);
+  }
+
+  render(STATE);
+})();
+</script>
+
+</body>
+</html>
