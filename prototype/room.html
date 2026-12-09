@@ -141,8 +141,9 @@
     var prose = document.getElementById('prose');
     prose.innerHTML = '';
     body.forEach(function (s, i) {
-      var sp = el('span', 's' + (i === body.length - 1 ? ' new' : ''), s);
-      prose.appendChild(sp);
+      var last = i === body.length - 1;
+      var cls = 's' + (last ? ' new' : '') + (last && !finished ? ' now' : '');
+      prose.appendChild(el('span', cls, s));
     });
 
     if (!finished) {
@@ -244,17 +245,29 @@
         count.className = 'c-count' + (left <= 3 ? ' low' : '');
       };
 
+      var submitting = false;
       var submit = function () {
+        if (submitting) return;
         var v = input.value.slice(0, LIMIT).trim();
         if (!v) return;
+        submitting = true;
+        send.classList.add('is-sending');
+
         var prose = document.getElementById('prose');
         var caret = prose.querySelector('.caret');
         var sec = prose.querySelector('.slot-sec');
-        prose.insertBefore(el('span', 's new', v), caret);
+        var prior = prose.querySelector('.s.now');
+        if (prior) prior.classList.remove('now');
+        prose.insertBefore(el('span', 's new now', v), caret);
+
         input.value = '';
         setCount();
         if (sec) sec.textContent = '18s';
-        input.focus();
+        window.setTimeout(function () {
+          send.classList.remove('is-sending');
+          submitting = false;
+          input.focus();
+        }, 160);
       };
 
       input.addEventListener('input', function () {
