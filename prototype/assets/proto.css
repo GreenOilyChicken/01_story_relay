@@ -401,6 +401,21 @@ h1, h2, h3, p { margin: 0; }
 .c-input::placeholder { color: var(--faint); }
 .c-count { font-size: 12px; color: var(--grey); letter-spacing: 0.02em; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .c-count.low { color: var(--red); }
+
+/* 交出去：图标按钮 */
+.c-send {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 2px;
+  background: var(--red);
+  color: #FBF7F0;
+  transition: background-color 0.12s linear;
+}
+.c-send:hover { background: #9C2E22; }
+.c-send .icon { display: block; }
 .c-hint { font-size: 12px; color: var(--grey); letter-spacing: 0.02em; }
 .c-finish { font-family: var(--kai); font-size: 15px; letter-spacing: 0.02em; }
 

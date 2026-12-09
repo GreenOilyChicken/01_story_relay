@@ -6,6 +6,7 @@
 <title>正在写：地铁末班车</title>
 <link rel="stylesheet" href="assets/fonts/lxgwwenkai-regular.css">
 <link rel="stylesheet" href="assets/proto.css">
+<script src="assets/icons.js"></script>
 </head>
 <body>
 
@@ -229,8 +230,13 @@
       input.value = '她把白菜';
       input.autocomplete = 'off';
       var count = el('span', 'c-count', '还可写 6 字');
-      var send = el('button', 'btn btn-text', '交出去');
+      var send = el('button', 'c-send');
       send.type = 'button';
+      send.title = '交出去（回车）';
+      send.setAttribute('aria-label', '交出去，回车提交');
+      var arrow = window.Icons && Icons.svg('arrow-up', { size: 16 });
+      if (arrow) send.appendChild(arrow);
+      else send.appendChild(document.createTextNode('交出去'));
 
       var setCount = function () {
         var left = LIMIT - input.value.length;
@@ -238,13 +244,7 @@
         count.className = 'c-count' + (left <= 3 ? ' low' : '');
       };
 
-      input.addEventListener('input', function () {
-        if (input.value.length > LIMIT) input.value = input.value.slice(0, LIMIT);
-        setCount();
-      });
-      input.addEventListener('keydown', function (e) {
-        if (e.key !== 'Enter') return;
-        e.preventDefault();
+      var submit = function () {
         var v = input.value.slice(0, LIMIT).trim();
         if (!v) return;
         var prose = document.getElementById('prose');
@@ -254,7 +254,19 @@
         input.value = '';
         setCount();
         if (sec) sec.textContent = '18s';
+        input.focus();
+      };
+
+      input.addEventListener('input', function () {
+        if (input.value.length > LIMIT) input.value = input.value.slice(0, LIMIT);
+        setCount();
       });
+      input.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        submit();
+      });
+      send.addEventListener('click', submit);
 
       c.appendChild(input);
       c.appendChild(count);
