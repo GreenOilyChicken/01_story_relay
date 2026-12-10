@@ -16,6 +16,7 @@ export const pool =
     uri: url,
     connectionLimit: 10,
     waitForConnections: true,
+    allowPublicKeyRetrieval: true,
   });
 
 if (process.env.NODE_ENV !== "production") {
